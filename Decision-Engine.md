@@ -9,7 +9,7 @@ The **Decision variables** are those variables that the Software Engine will be 
 ![decision node](ai-power3.png)
 
 
-## 2. Add Utility Variable to the Domain 
+## 2. Add the Utility Variable to the Domain 
 The *Utility* variable represents the "costs" and "payoffs" associated with a subset of variables on the network. In our example the *Utility* variable reflects the cost of dispatching a repair crew, the additional cost of materials in case of transformer damage, and losses associated with possible *Data Center* outage. The numeric values (not probabilities) are assigned to rows of the *Utility* Factor.
 
 ![utility node](ai-power4.png)
@@ -18,7 +18,7 @@ The *Utility* variable represents the "costs" and "payoffs" associated with a su
 
 Same as in the [Bayesian Approach] page
 
-## 4. Calculate Decision Value
+## 4. Calculate the Decision Value
 
 The algorithmic part of the model will calculate the value of decision variables that results in the maximum statistical value of the *Utility* variable.
 
