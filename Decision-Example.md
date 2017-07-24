@@ -2,49 +2,49 @@
   # Decision Graph Example
 ![ISP](isp_decision.png)
 This example extends the example in [Example](Example.md) document. 
-It build the model that allows computer system to calculate the best decision
-on Sending or not Sending repair crew.
-Some additional nodes where added to original beysian example:
-* Loss node fefines probabilities of customer loss depending on Severity of the 
-  of the problem (Damage) Customer making a service Call and was a repair Crew 
-  dispatched to expidiently fix the problem
-* Decision Node "SendCrew" defines the observation (Sample) that decision to 
-  to send Repair crew will be based on. Those are Alert, Maintainance Schedule,     
-  Packet Drop and Service Call
-* Utility Node defines the Costs and Benefits of Variables on the Graph that 
-  do affect the utility. In this example those are revenue loss due 
-  to Customer Loss, cost of Crew Dispatch, additional expense of Crew Dispatch due
-  to bad Weather or concurrent Maintainance on the network.
+It builds the model that allows the computer system to calculate the best decision
+between "Sending" or "Not Sending" the repair crew.
+
+Some additional nodes were added to original Bayesian example:
+* The _Loss_ node defines the probabilities of customer loss depending on the severity of the 
+  of the problem `(Damage)`, the customer making a _Service Call_, and whether a _Repair Crew_ was
+  dispatched to expedite the fixing of the problem
+* The "Decision Node" _SendCrew_ defines the observation `(Sample)` that the decision of whether or not 
+  to send a _Repair Crew_ will be based on. These are _Alert_, _Maintenance Schedule_,     
+  _Packet Drop_, and _Service Call_
+* The "Utility Node" _Utility_ defines the "Costs and Benefits" of variables on the graph that affect the utility. In this example, those include revenue loss due 
+  to _Customer Loss_, the cost of _Crew Dispatch_, and the additional expense of _Crew Dispatch_ due
+  to bad _Weather_ or concurrent _Maintenance_ on the network
 
 
 ## Implementation
 
-See [Example] (Example.md) for bulk of graph initialization
+See [Example] (Example.md) for the bulk of graph initialization
 
-### Add extra Variables to domain Database
+### Add extra Variables to the domain Database
 ```c++
    db.AddVar("CustomerLoss"); // Customer loss probabilities
    db.AddVar("SendCrew", VarType_Decision);     // Decision variable
-   db.AddVar("Utility", VarType_Utility);      // Utility node to truck expense of sending crew and loss of unsatisfied customers
+   db.AddVar("Utility", VarType_Utility);      // Utility node to track the expense of sending crew and the loss of dissatisfied customers
 ```
-Notice that Decision Variable ("SendCrew") and Utility variable have 
-to be explicitly marked as such using second parameter in AddVar() call
+Notice that the Decision Variable `("SendCrew")` and Utility variable `("Utility")` have 
+to be explicitly marked as such by using the second parameter in the `AddVar()` call
 
-### Define CustomerLoss Factor
+### Define the CustomerLoss _Factor_
 ```c++
    std::shared_ptr<Factor> fCustomerLoss = std::shared_ptr<Factor>(new Factor({ db["Call"], db["Damage"], db["SendCrew"], db["CustomerLoss"] }, db["CustomerLoss"]));
    *fCustomerLoss << 0.999F << 0.995F << 0.97F << 0.7F << 0.999F << 0.998F << 0.997 << 0.985 << fin;
 ```
 
-### Define Decision Node  "SendCrew" Factor
+### Define the Decision Node `"SendCrew"` _Factor_
 ```c++
    std::shared_ptr<Factor> fSendCrew = std::shared_ptr<Factor>(new Factor({ db["Sched"], db["Alert"],db["Drop"], db["Call"], db["SendCrew"] }, db["SendCrew"]));
    fSendCrew->SetFactorType(VarType_Decision);
 ```
-Notice that Decision node has to be explicitly marked with SetFactorType.
-Also Decision Factor doesn't have probability values assigned to it.
+Notice that the Decision node has to be explicitly marked with `SetFactorType()`.
+Also, the Decision factor does not have probability values assigned to it.
 
-### Define Utility Factor
+### Define the Utility Factor
 ```c++
    VarSet vsUtility;
    vsUtility << db["Weather"] << db["Maint"] << db["SendCrew"]  << db["CustomerLoss"];
@@ -55,27 +55,27 @@ Also Decision Factor doesn't have probability values assigned to it.
 
 The values assigned to the Utility Factor are not probabilities but 
 Costs and Gains associated with Graph variables.   
-In this example Costs/Losses represented by negative values.
+In this example, Costs/Losses are represented by negative values.
 You will notice that values associated with all combinations where 
-CustomerLoss=FALSE and SendCrew=FALSE are 0, because there is no cost
-due to Weather or Maintainance that associated with this graph. 
+`CustomerLoss=FALSE` and `SendCrew=FALSE` are `0`, because there are no costs
+due to _Weather_ or _Maintenance_ associated with this graph. 
 
-### Add new Factors to FactorSet
+### Add new _Factors_ to the _FactorSet_
 ```c++
    fs.AddFactor(fCustomerLoss);
    fs.AddFactor(fSendCrew);
    fs.AddFactor(fUtility);
 ```
 
-### Build Decision matrix
+### Build the Decision matrix
 ```c++
    std::shared_ptr<DecisionBuilderHelper> dh = fs.BuildDecision();
 
 ``` 
-As simple as that, the Library build full matrix of optimal decisions
-contained in DecisionBuilderHelper object
+As simple as that, the Library builds the full matrix of optimal decisions
+contained in the `DecisionBuilderHelper` object
 
-### Apply observed sample and obtain optimal decision
+### Apply the observed sample and obtain the optimal decision
 ```c++
    ClauseValue res1 = dh->GetDecisions(Clause({
       { db["Call"] , true },
@@ -84,19 +84,19 @@ contained in DecisionBuilderHelper object
       { db["Drop"],false }
    }));
 ```
-The ClauseValue result contains both value of the decision variable 
-"SendCrew" as well as statistical adjusted utility value associated 
+The `ClauseValue` result contains both the value of the decision variable 
+`"SendCrew"`, as well as the statistically adjusted utility value associated 
 with this variable
 
-### Fetch Decision value
+### Fetch the Decision value
 ```c++
-   res1[db["SendCrew"]];  // bool value to send or not to send crew
+   res1[db["SendCrew"]];  // bool value to send or to not send a crew
    res1.GetVal();         // Statistically adjusted utility value
 ``` 
 ## Multiple decision variables
 The Library supports graphs with multiple decision variables 
 that can be applied sequentially. See [Decision Test unit test](test1/decision_test.cpp)
-for example of this approach
+for an example of this approach
 
   
 
