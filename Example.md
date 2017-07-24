@@ -1,35 +1,28 @@
 
   # Bayesian Example
 ![ISP](isp.png)
-This picture describes the model used by Internet Service Provider to make 
+This picture describes the model used by an Internet Service Provider to make 
 certain assertions about current state of the system 
-* The system can have access to the Schedule of Maintainance as well as prior 
-  probabilities of scheduled and un-scheduled maintainance 
-* System is given probabilities of bad Weather.  System has no direct
-  knowledge of current Weather but has access to Weather alert. 
-  There are statistical probabilities of how often Weather alert is issued in presence of 
-  bad weather 
-* The statistical probability of Internet Congestion is known.
-* The system is performing periodic ping of Internet Servers and using 
-  observed packet loss to improve its awareness of Internet congestions.
-  The statistical probability between Internet Congestion and packet drop is provided.
-* The system has historically calculated statistical probability of 
-  Weather Condition, Maintainace and Congestion causing Equipment Damage and
-  or Temporary outage
-* The system has historically calculated probility of service calls received
-  dueto Equipment Damage and Outage    
+* The system has access to the _Schedule of Maintenance_ as well as prior 
+  probabilities of scheduled and un-scheduled maintenance 
+* The system is given probabilities of bad _Weather_. The system has no direct
+  knowledge of current _Weather_ but has access to _Weather Alert_. 
+  There are statistical probabilities of how often _Weather Alert_ is issued in presence of 
+  bad _Weather_ 
+* The statistical probability of _Internet Congestion_ is known.
+* The system is issuing periodic pings to Internet servers and using 
+  observed packet loss to improve its awareness of _Internet Congestions_.
+  The statistical probability between _Internet Congestion_ and _Packet Drop_ is provided.
+* The system has the historically-calculated statistical probability of 
+  _Weather Condition_, _Maintenance_, and _Congestion_ causing _Equipment Damage_ and/or a _Temporary Outage_
+* The system has the historically-calculated statistical probability of _Service Calls_ being received
+  due to _Equipment Damage_ and _Outages_.   
 
-This model can be used to make many assertions such as:
-* When Service Call is received (Call=true) and observing values of 
-  Weather Alert (Alert),   Packet Drop detector (Drops) 
-and maintainance schedule (SCHED) this system can determine a probability 
-  of serious access failure (Damage). The ISP policy could be
-  to send maintance personal if this probability is above certain percentage
-* Given observed values of 
-  Weather Alert (Alert),   Packet Drop (Drop) 
-and maintainance schedule (Sched) this system can determine the probability of 
-service calls.The company policy could be to have additional call center crew
-when probability of service call is above certain level. 
+This model can be used to make many assertions, such as:
+* When a _Service Call_ is received `(Call=true)`, by observing the values of 
+  _Weather Alert_ `(Alert)`, _Packet Drop_ detector `(Drops)`, and _Maintenance Schedule_ `(SCHED)`, this system can determine the probability of _Serious Access Failure_ `(Damage)`. The ISP could have a policy to send maintenance personnel if this probability is above certain percentage (based on the cost of the crew and outage)
+* Given observed values of _Weather Alert_ `(Alert)`, _Packet Drop_ `(Drop)`, 
+and _Maintenance Schedule_ `(Sched)`, this system can determine the probability of receiving _Service Calls_. The company policy could be to have additional call center crew available whenever the probability of _Service Calls_ is evaluated as being above a certain threshold. 
 
 ## Implementation
 [isp.example.cpp](./test1/isp_exampe.cpp)
@@ -37,21 +30,21 @@ when probability of service call is above certain level.
 ### Define Variables
 ``` c++
 1   VarDb db;
-2   db.AddVar("Sched");   // Scheduled maintainance
-3   db.AddVar("Maint");   // Maintainance in progress 
+2   db.AddVar("Sched");   // Scheduled maintenance
+3   db.AddVar("Maint");   // Maintenance in progress 
 4   db.AddVar("Weather"); // Bad Rain
 5   db.AddVar("Alert");   // Weather alert
 6   db.AddVar("Cong");    // Internet congestion
 7   db.AddVar("Drop");    // Drop packets
-8   db.AddVar("Damage");  // internet access failure, require roll a track
+8   db.AddVar("Damage");  // Internet access failure, require roll a track
 9   db.AddVar("Outage");  // Temporary Internet outage
 10  db.AddVar("Call");    // Service Call received
 ```
 
 ### Create factors
 
-- Scheduled Maintainance Patern ("Sched")
-This is independent variable -- don't have a parent. 
+- Scheduled Maintenance Pattern `("Sched")`
+This is an independent variable -- it does not have a parent. 
 
 ``` c++
 1   VarSet vsSched; 
@@ -62,59 +55,59 @@ This is independent variable -- don't have a parent.
 ```
 (This example illustrates a more "chatty" implementation of factor initialization)
 
-     1. Empty VarSet is constructed 
-     2. VarSet is populated with variables. One in this case
-     3. Factor is constructed using this VarSet. The Factor constructor
-          accepts two VarSets:  
-          First varset combines all variables in this factor. 
-          Second VarSet are variables in the head of 
-          predicate defining this factor. For single-variable VarSet both
-          VarSets are same 
-     4. Add probability of Instance=0. 
-        Instance 0 defines probability of variable "Sched"=false. 
-     5. Add probability of Instance=1. 
-        Instance 1 defines probability of variable "Sched"=true. 
+     1. An empty _VarSet_ is constructed 
+     2. The _VarSet_ is populated with variables. One in this case
+     3. A _Factor_ is constructed using this _VarSet_. The _Factor_ constructor
+          accepts two _VarSets_:  
+          The first _VarSet_ combines all variables in this factor. 
+          The second _VarSet_ consists of variables in the head of the 
+          predicate defining this factor. For single-variable _VarSet_, both
+          _VarSets_ are same 
+     4. Add the probability of Instance=0. 
+        Instance 0 defines probability of variable `"Sched"=false`. 
+     5. Add the probability of Instance=1. 
+        Instance 1 defines probability of variable `"Sched"=true`. 
  The following factor initializations utilize more compact two-line factor initializations.
 
-- Weather Factor describes probability of bad weather
- (This and following following factor initializations utilize more compact 
+- The _Weather_ _Factor_ describes the probability of bad weather
+ (This and the following following factor initializations utilize more compact 
  factor initialization syntax.)
 
 
 ``` c++
 1   std::shared_ptr<Factor> fWeather(new Factor({db["Weather"]}, { db["Weather"] }));
-2   (*fWeather) << 0.995F << fin;  // 99.5% of the time weather is not bad
+2   (*fWeather) << 0.995F << fin;  // 99.5% of the time the "weather is not bad"
 ```
-    1. Factor is created and initialized with "Weather" as head variable
-    2. Factor is loaded with probability of "bad Weather"=false which is 99.5%.
-       fin manipulator automatically completes the factor by loading probability 
-       "bad Weather"=true to 0.5% to make 100% compliment
+    1. Factor is created and initialized with "Weather" as the head variable
+    2. Factor is loaded with the probability of "bad Weather"=false which is 99.5%.
+       "fin" manipulator automatically completes the factor by loading probability 
+       "bad Weather"=true to 0.5% (complement) to make 100% total
 - Load the remaining factors
 ``` c++
    std::shared_ptr<Factor> fCong(new Factor({ db["Cong"] }, { db["Cong"] }));
-   (*fCong) << 0.98F << fin;  // 98% of timethere is no congestion
+   (*fCong) << 0.98F << fin;  // 98% of time, there is "no congestion"
 
-   // Create factor with conditional probability of schedule was set for this maintainance 
+   // Create factor with conditional probability of whether schedule was set for this maintenance 
    std::shared_ptr<Factor> fSched(new Factor({db["Maint"], db["Sched"]}, {db["Sched"]}));
-   (*fSched) << 0.99F << 0.4F << fin;  // 99% no unscheduled maintiannace, 40% sheduled maintainance is not performed
+   (*fSched) << 0.99F << 0.4F << fin;  // 99% "no unscheduled maintenance", 40% if "scheduled maintenance is not performed"
 
-   // Create factor with conditional probabilities of Alert based on Weather Condition  
+   // Create a factor with conditional probabilities of Alert based on Weather Condition  
    std::shared_ptr<Factor> fAlert(new Factor({ db["Weather"], db["Alert"] }, { db["Alert"] }));
-   (*fAlert) << 0.998F << 0.3F << fin;  // 99.8% no bad weather will not alert, 30% bad weather will not cause alert
+   (*fAlert) << 0.998F << 0.3F << fin;  // 99.8% "no bad weather" will not alert, 30% "bad weather" will not cause alert
 
-   // Create factor with conditional probabilities of packet drop based on Internet Congestion
+   // Create a factor with conditional probabilities of packet drop based on Internet Congestion
    std::shared_ptr<Factor> fDrop(new Factor({ db["Cong"], db["Drop"] }, { db["Drop"] }));
-   (*fDrop) << 0.995F << 0.4F << fin;  // 99.5% no congestion pings will notdrop, 40% congestion packet will not drop
+   (*fDrop) << 0.995F << 0.4F << fin;  // 99.5% "no congestion pings" will not drop, 40% "congestion packet" will not drop
 
-   // probability of damage based on weather condition and maintainace 
+   // Probability of damage based on weather condition and maintenance 
    std::shared_ptr<Factor> fDamage(new Factor({ db["Weather"], db["Maint"], db["Damage"] }, { db["Damage"] }));
    (*fDamage) << 0.997F << 0.94F << 0.96F << 0.84F << fin;  
 
-   // probability of outage based on weather, maintainance and congestion
+   // Probability of outage based on weather, maintenance and congestion
    std::shared_ptr<Factor> fOutage(new Factor({ db["Weather"], db["Maint"], db["Cong"], db["Outage"] }, { db["Outage"] }));
    (*fOutage) << 0.99F << 0.92F << 0.9F << 0.88F << 0.8F << 0.82F << 0.85F << 0.78F << fin;
 
-   // probability of service call based on damage and outage
+   // Probability of service call based on damage and outage
    std::shared_ptr<Factor> fCall(new Factor({ db["Damage"], db["Outage"], db["Call"] }, { db["Call"] }));
    (*fCall) << 0.99F << 0.6F << 0.8F << 0.6F << fin;
 
@@ -136,11 +129,11 @@ This is independent variable -- don't have a parent.
 ```
 
 ### Create observed data sample 
-Create Clause object containing data input:
-1. Maintainance is scheduled
-1. Packet drop is not detected
+Create a Clause object containing the data input:
+1. Maintenance is scheduled
+1. Packet Drop is not detected
 1. Weather Alert is detected
-1. Service Callis received 
+1. Service Call is received 
 
 ``` c++
       Clause cSample({ 
@@ -150,7 +143,7 @@ Create Clause object containing data input:
 
 ```
 
-### Perform Query -- Find Most Probable explanation of the sample (MPE)
+### Perform Query -- Find the Most Probable explanation of the sample (MPE)
 
 ``` c++
 
@@ -162,17 +155,15 @@ Create Clause object containing data input:
 6      VarSet vsMpe = res1->GetExtendedVarSet();  
 7      Clause clMpe(vsMpe, instanceMpe);
 ```
-      1. Optimize VarSet by removing graph edges that are made irrelavant
-          by the sample
-      2. Apply sample
-      3. Find most probable clause
-      4. Merge all data in Factorset to obtain probability value of most probable clause 
-      5,6,7. Construct Clause for MPE by fetching VarSet and InstanceId of 
-         solved MPE sample
+      1. Optimize _VarSet_ by removing graph edges that are made irrelevant by the sample
+      2. Apply the sample
+      3. Find the most probable clause
+      4. Merge all the data in _Factorset_ to obtain probability value of most probable clause 
+      5,6,7. Construct the _Clause_ for the MPE by fetching the _VarSet_ and the _InstanceId_ of the solved MPE sample
 
-### Perform Query -- Find most probable combination of subset of variables  (MAP)
-MPE is a special case of MAP where subset of variables includes all variables of the model.
-The found MAP most probable combination is not always the same as subset of MPE combination 
+### Perform Query -- Find the most probable combination of the subset of variables (MAP)
+MPE is a special case of MAP where the subset of variables includes all variables of the model.
+The found "MAP most probable combination" will not always be the same as the subset of the MPE combination 
 
 ``` c++
 1      Clause cSample({
@@ -196,20 +187,19 @@ The found MAP most probable combination is not always the same as subset of MPE 
 19     Clause clMap(vsMapRes, instanceMap);
  
 ```
-       1-4. Create Sample clause
-       6. Construct subset of variables for whome query will be solved
-           -- MAP variables
-       8. All other variables will be eliminated fromsubset
-       10-11. This prunes all variables that can't affect result of query 
-       12. Removes edges that are irrelevent due to Sample
-       13. Apply sample
-       14. Eliminate variables not in a MAP
-       15. Find most probable MAP combination
-       16. Obtain single Factor containing the result
-       17-19. Constract result Clause clMap by packaging map variables, 
-            calculated MAP result. Notice that vsMapRes has 
-            exactly same contnent as vsMap, but can't gurantee that 
-            order of variables will be same, therefore vsMapRes should be 
+       1-4. Create a sample _Clause_
+       6. Construct the subset of variables for whom the query will be solved -- MAP variables
+       8. All the other variables will be eliminated from the subset
+       10-11. This prunes all of the variables that cannot affect the result of the query 
+       12. Removes the edges that are irrelevant due to the sample
+       13. Apply the sample
+       14. Eliminate those variables that are not in a MAP
+       15. Find the most probable MAP combination
+       16. Obtain a single _Factor_ containing the result
+       17-19. Construct the result _Clause_ clMap by packaging map variables --
+            the calculated MAP result. Notice that vsMapRes has 
+            exactly the same content as vsMap, but, as it cannot be guaranteed that 
+            the order of variables will be same, the vsMapRes should be 
             used when combined with instanceMap. 
 
 
